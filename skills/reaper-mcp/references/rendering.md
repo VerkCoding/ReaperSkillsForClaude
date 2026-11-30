@@ -82,6 +82,16 @@ Measured 2026-10-11 on REAPER 7.82 (32-bit float stems, 48 kHz, REAPER's own FX)
 
 `RENDER_SETTINGS = 128` ("selected tracks via master") writes one file per selected track, rendered through its parent buses and the master, as the listener hears it. The same day it put a child at pan 0 inside a bus panned −0.5 at −10.89°, as the bus's pan law predicts; the child's own stem said 0°. Count `RENDER_TARGETS` as for stems. Soloing a track also passes its sends, so on a project with sends the file may include the reverb returns; that case was not measured.
 
+### Before the fader: `RENDER_SETTINGS` 3 | 8192
+
+REAPER's help text for `RENDER_SETTINGS` lists `&8192` as "pre-fader stems (not if via master)". It renders what a plugin last in each track's chain hears: the track after its FX, before its fader and pan. Use it to measure FX gain staging without the fader, or as the input of an analysis that must not see the mix decisions.
+
+Measured 2026-11-12 on REAPER 7.83 (32-bit float, 48 kHz, REAPER's own FX, all tracks selected):
+
+- The stems bit behaves as above: `2 | 8192` listed **no** `RENDER_TARGETS`; `3 | 8192` (8195) listed one file per track (37 of 37 and 36 of 36) and rendered them.
+- Each track's own stem (`RENDER_SETTINGS` 3) over its pre-fader stem was exactly its pan law (a project using the 0 dB balance law): pan −0.35 gave right −3.74 dB and left 0.00 dB; pan +0.65 gave left −9.12 dB; hard left left the right channel silent; tracks centred at 0 dB gave 0.00 dB on both sides. The FX are in the pre-fader stem, the fader and pan are not.
+- 37 tracks of 96 s rendered in 20.7 s, 36 tracks in 18.3 s.
+
 ## Choosing the output format
 
 `RENDER_FORMAT` is a **string** holding a base64 configuration blob. Writing it as a number does nothing and reads back as `0.0`, and so does `RENDER_FORMAT2` for bit depth. A render then silently comes out in whatever format the project already had: a request for FLAC produces `name.wav`, and every bit depth request produces the project's existing depth.
